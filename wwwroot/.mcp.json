@@ -1,0 +1,9 @@
+{
+	"mcpServers": {
+		"blazor-cloud": {
+			"type": "stdio",
+			"command": "dnx",
+			"args": ["Telerik.Blazor.MCP", "--yes"]
+		}
+	}
+}	

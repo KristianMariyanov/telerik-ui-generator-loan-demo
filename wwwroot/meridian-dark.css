@@ -1,0 +1,322 @@
+/*
+ * Kendo Theme Meridian — Dark Variant Override
+ * Mirrors the official @progress/kendo-theme-meridian "main-dark" palette.
+ * Load this AFTER kendo-theme-meridian/all.css to activate dark mode.
+ *
+ * All values are remapped from the default light Meridian palette to dark
+ * equivalents using the same OKLCH color space that the theme uses internally.
+ */
+
+:root {
+    /* ── Surfaces ──────────────────────────────────────────────── */
+    --kendo-color-app-surface:   oklch(12.5% 0.017 254deg);   /* #0A0F1E ≈ */
+    --kendo-color-surface:       oklch(16.5% 0.018 254deg);   /* #111827 ≈ */
+    --kendo-color-surface-alt:   oklch(14.5% 0.017 254deg);   /* between   */
+
+    /* ── Text on surfaces ──────────────────────────────────────── */
+    --kendo-color-on-app-surface: oklch(93% 0.015 255deg);    /* #F0F4FF ≈ */
+    --kendo-color-on-base:        oklch(93% 0.015 255deg);
+    --kendo-color-subtle:         oklch(60% 0.030 257deg);    /* muted text */
+
+    /* ── Borders ───────────────────────────────────────────────── */
+    --kendo-color-border:         oklch(79.5% 0.0197 255.55deg / 0.12);
+    --kendo-color-border-alt:     oklch(79.5% 0.0197 255.55deg / 0.20);
+
+    /* ── Base component (row backgrounds, inputs, buttons) ─────── */
+    --kendo-color-base:            oklch(20% 0.018 254deg);
+    --kendo-color-base-hover:      oklch(24% 0.018 254deg);
+    --kendo-color-base-active:     oklch(27% 0.018 254deg);
+    --kendo-color-base-subtle:     oklch(18% 0.015 254deg);
+    --kendo-color-base-subtle-hover:  oklch(21% 0.017 254deg);
+    --kendo-color-base-subtle-active: oklch(24% 0.017 254deg);
+    --kendo-color-base-emphasis:   oklch(40% 0.025 255deg);
+    --kendo-color-base-on-subtle:  oklch(88% 0.015 255deg);
+    --kendo-color-base-on-surface: oklch(88% 0.015 255deg);
+
+    /* ── Primary (keep Meridian blue, lighten for dark bg) ─────── */
+    --kendo-color-primary:         oklch(62% 0.16 255deg);
+    --kendo-color-primary-hover:   oklch(67% 0.16 255deg);
+    --kendo-color-primary-active:  oklch(57% 0.16 255deg);
+    --kendo-color-primary-subtle:  oklch(22% 0.06 255deg);
+    --kendo-color-primary-subtle-hover:  oklch(26% 0.07 255deg);
+    --kendo-color-primary-subtle-active: oklch(29% 0.07 255deg);
+    --kendo-color-primary-emphasis: oklch(75% 0.12 255deg);
+    --kendo-color-primary-on-subtle: oklch(78% 0.14 255deg);
+    --kendo-color-primary-on-surface: oklch(70% 0.15 255deg);
+    --kendo-color-on-primary:       oklch(10% 0.015 255deg);
+
+    /* ── Secondary (violet-blue) ───────────────────────────────── */
+    --kendo-color-secondary:        oklch(65% 0.19 275deg);
+    --kendo-color-secondary-hover:  oklch(70% 0.19 275deg);
+    --kendo-color-secondary-active: oklch(60% 0.19 275deg);
+    --kendo-color-secondary-subtle: oklch(22% 0.08 275deg);
+    --kendo-color-secondary-subtle-hover:  oklch(26% 0.09 275deg);
+    --kendo-color-secondary-subtle-active: oklch(29% 0.09 275deg);
+    --kendo-color-secondary-emphasis: oklch(76% 0.15 275deg);
+    --kendo-color-secondary-on-subtle: oklch(78% 0.17 275deg);
+    --kendo-color-secondary-on-surface: oklch(70% 0.18 275deg);
+    --kendo-color-on-secondary: oklch(10% 0.01 275deg);
+
+    /* ── Success ────────────────────────────────────────────────── */
+    --kendo-color-success:         oklch(58% 0.14 163deg);
+    --kendo-color-success-hover:   oklch(63% 0.14 163deg);
+    --kendo-color-success-active:  oklch(53% 0.14 163deg);
+    --kendo-color-success-subtle:  oklch(20% 0.05 163deg);
+    --kendo-color-success-subtle-hover:  oklch(24% 0.06 163deg);
+    --kendo-color-success-subtle-active: oklch(27% 0.06 163deg);
+    --kendo-color-success-emphasis: oklch(72% 0.11 163deg);
+    --kendo-color-success-on-subtle: oklch(76% 0.12 163deg);
+    --kendo-color-success-on-surface: oklch(68% 0.13 163deg);
+    --kendo-color-on-success: oklch(10% 0.01 163deg);
+
+    /* ── Error ──────────────────────────────────────────────────── */
+    --kendo-color-error:           oklch(60% 0.21 14deg);
+    --kendo-color-error-hover:     oklch(65% 0.21 14deg);
+    --kendo-color-error-active:    oklch(55% 0.21 14deg);
+    --kendo-color-error-subtle:    oklch(20% 0.08 14deg);
+    --kendo-color-error-subtle-hover:  oklch(24% 0.09 14deg);
+    --kendo-color-error-subtle-active: oklch(27% 0.09 14deg);
+    --kendo-color-error-emphasis:  oklch(72% 0.17 14deg);
+    --kendo-color-error-on-subtle: oklch(75% 0.18 14deg);
+    --kendo-color-error-on-surface: oklch(68% 0.19 14deg);
+    --kendo-color-on-error: oklch(10% 0.01 14deg);
+
+    /* ── Warning ────────────────────────────────────────────────── */
+    --kendo-color-warning:         oklch(82% 0.17 85deg);
+    --kendo-color-warning-hover:   oklch(86% 0.17 85deg);
+    --kendo-color-warning-active:  oklch(78% 0.17 85deg);
+    --kendo-color-warning-subtle:  oklch(22% 0.07 85deg);
+    --kendo-color-warning-subtle-hover:  oklch(26% 0.08 85deg);
+    --kendo-color-warning-subtle-active: oklch(29% 0.08 85deg);
+    --kendo-color-warning-emphasis: oklch(90% 0.13 85deg);
+    --kendo-color-warning-on-subtle: oklch(85% 0.15 85deg);
+    --kendo-color-warning-on-surface: oklch(80% 0.16 85deg);
+    --kendo-color-on-warning: oklch(15% 0.04 85deg);
+
+    /* ── Info ───────────────────────────────────────────────────── */
+    --kendo-color-info:            oklch(63% 0.14 241deg);
+    --kendo-color-info-hover:      oklch(68% 0.14 241deg);
+    --kendo-color-info-active:     oklch(58% 0.14 241deg);
+    --kendo-color-info-subtle:     oklch(20% 0.06 241deg);
+    --kendo-color-info-subtle-hover:  oklch(24% 0.07 241deg);
+    --kendo-color-info-subtle-active: oklch(27% 0.07 241deg);
+    --kendo-color-info-emphasis:   oklch(74% 0.11 241deg);
+    --kendo-color-info-on-subtle:  oklch(78% 0.12 241deg);
+    --kendo-color-info-on-surface: oklch(70% 0.13 241deg);
+    --kendo-color-on-info: oklch(10% 0.01 241deg);
+
+    /* ── Translucency & misc ────────────────────────────────────── */
+    --kendo-translucency-base: 5%;
+}
+
+/* ── Component-level dark adjustments ──────────────────────────── */
+
+/* Grid: header and row backgrounds */
+.k-grid {
+    background-color: var(--kendo-color-app-surface);
+    color: var(--kendo-color-on-app-surface);
+    border-color: var(--kendo-color-border);
+}
+
+.k-grid .k-table-thead,
+.k-grid .k-grid-header,
+.k-grid .k-grid-header-wrap {
+    background-color: var(--kendo-color-surface);
+    color: var(--kendo-color-subtle);
+    border-color: var(--kendo-color-border);
+}
+
+.k-grid .k-table-row:nth-child(even) > .k-table-td {
+    background-color: oklch(15% 0.017 254deg);
+}
+
+.k-grid .k-table-row:hover > .k-table-td,
+.k-grid .k-table-row.k-hover > .k-table-td {
+    background-color: oklch(20% 0.04 255deg / 0.7);
+}
+
+.k-grid .k-grid-pager,
+.k-grid .k-pager-wrap,
+.k-grid .k-pager {
+    background-color: var(--kendo-color-surface);
+    color: var(--kendo-color-subtle);
+    border-color: var(--kendo-color-border);
+}
+
+/* Filter row */
+.k-grid .k-filter-row > .k-table-th,
+.k-grid .k-filter-row td {
+    background-color: oklch(14% 0.016 254deg);
+    border-color: var(--kendo-color-border);
+}
+
+/* Inputs */
+.k-input,
+.k-picker,
+.k-textbox,
+.k-textarea {
+    background-color: var(--kendo-color-surface);
+    color: var(--kendo-color-on-app-surface);
+    border-color: var(--kendo-color-border);
+}
+
+.k-input:focus-within,
+.k-input.k-focus,
+.k-picker:focus-within,
+.k-picker.k-focus {
+    border-color: var(--kendo-color-primary);
+    box-shadow: 0 0 0 2px oklch(62% 0.16 255deg / 0.18);
+}
+
+.k-input::placeholder,
+.k-input input::placeholder {
+    color: var(--kendo-color-subtle);
+}
+
+/* Buttons */
+.k-button-solid-base {
+    background-color: var(--kendo-color-base);
+    color: var(--kendo-color-on-app-surface);
+    border-color: var(--kendo-color-border);
+}
+
+.k-button-solid-base:hover,
+.k-button-solid-base.k-hover {
+    background-color: var(--kendo-color-base-hover);
+    border-color: var(--kendo-color-border-alt);
+}
+
+.k-button-outline-base {
+    color: var(--kendo-color-subtle);
+    border-color: var(--kendo-color-border);
+}
+
+.k-button-outline-base:hover,
+.k-button-outline-base.k-hover {
+    color: var(--kendo-color-on-app-surface);
+    border-color: var(--kendo-color-border-alt);
+    background-color: var(--kendo-color-base-subtle);
+}
+
+/* AppBar */
+.k-appbar {
+    background-color: oklch(10.5% 0.018 254deg / 0.92);
+    color: var(--kendo-color-on-app-surface);
+    border-color: var(--kendo-color-border);
+}
+
+/* Pager numbers */
+.k-pager-numbers .k-button.k-selected,
+.k-pager-numbers .k-link.k-selected {
+    background-color: var(--kendo-color-primary);
+    color: var(--kendo-color-on-primary);
+    border-color: var(--kendo-color-primary);
+}
+
+/* Dropdowns / popup */
+.k-popup,
+.k-list-container,
+.k-animation-container > .k-popup {
+    background-color: var(--kendo-color-surface);
+    color: var(--kendo-color-on-app-surface);
+    border-color: var(--kendo-color-border);
+    box-shadow: 0 8px 32px oklch(0% 0 0 / 0.5);
+}
+
+.k-list .k-list-item:hover,
+.k-list .k-list-item.k-hover,
+.k-list .k-list-item.k-focus {
+    background-color: var(--kendo-color-base-hover);
+}
+
+.k-list .k-list-item.k-selected {
+    background-color: var(--kendo-color-primary-subtle);
+    color: var(--kendo-color-primary-on-subtle);
+}
+
+/* Dialog / Window */
+.k-window,
+.k-dialog {
+    background-color: var(--kendo-color-surface);
+    color: var(--kendo-color-on-app-surface);
+    border-color: var(--kendo-color-border);
+}
+
+.k-window-titlebar,
+.k-dialog-titlebar {
+    background-color: var(--kendo-color-surface-alt);
+    color: var(--kendo-color-on-app-surface);
+    border-color: var(--kendo-color-border);
+}
+
+/* Notification */
+.k-notification-group .k-notification {
+    background-color: var(--kendo-color-surface);
+    border-color: var(--kendo-color-border);
+}
+
+/* Tooltip */
+.k-tooltip {
+    background-color: oklch(25% 0.02 255deg);
+    color: var(--kendo-color-on-app-surface);
+    border-color: var(--kendo-color-border);
+}
+
+/* ProgressBar */
+.k-progressbar {
+    background-color: var(--kendo-color-base-subtle);
+}
+
+.k-progressbar .k-selected {
+    background-color: var(--kendo-color-primary);
+}
+
+/* Chip */
+.k-chip-solid-base {
+    background-color: var(--kendo-color-base);
+    color: var(--kendo-color-on-app-surface);
+    border-color: var(--kendo-color-border);
+}
+
+/* Card */
+.k-card {
+    background-color: var(--kendo-color-surface);
+    color: var(--kendo-color-on-app-surface);
+    border-color: var(--kendo-color-border);
+}
+
+.k-card-header {
+    background-color: var(--kendo-color-surface-alt);
+    border-color: var(--kendo-color-border);
+}
+
+/* Scrollbar */
+* {
+    scrollbar-color: oklch(30% 0.015 255deg) oklch(14% 0.015 255deg);
+}
+
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+    background: oklch(14% 0.015 255deg);
+}
+
+*::-webkit-scrollbar-thumb {
+    background: oklch(30% 0.015 255deg);
+    border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: oklch(38% 0.018 255deg);
+}
+
+/* Body baseline */
+html,
+body,
+.k-body {
+    background-color: oklch(12.5% 0.017 254deg) !important;
+    color: oklch(93% 0.015 255deg);
+}

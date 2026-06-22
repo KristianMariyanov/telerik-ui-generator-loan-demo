@@ -1,0 +1,546 @@
+@page "/"
+@page "/home"
+@using BlazorWebApp.Models
+@using BlazorWebApp.Services
+@inject ILoanDataService LoanDataService
+@inject IChatService ChatService
+
+<PageTitle>LoanIQ — Loan Operations Dashboard</PageTitle>
+
+<div class="dashboard-wrapper">
+
+    <div class="top-bar">
+        <div class="top-bar-brand k-d-flex k-align-items-center k-gap-3">
+            <div class="brand-icon">
+                <TelerikSvgIcon Icon="@SvgIcon.DashboardSolid" />
+            </div>
+            <div>
+                <h1 class="brand-name">LoanIQ</h1>
+                <span class="brand-subline">Real-time loan application intelligence</span>
+            </div>
+        </div>
+        <div class="top-bar-center">
+            <span class="powered-badge">Powered by Telerik Blazor</span>
+        </div>
+        <div class="top-bar-actions k-d-flex k-align-items-center k-gap-4">
+            <div class="ai-search-wrapper k-d-flex k-align-items-center k-gap-2">
+                <div aria-hidden="true">
+                    <TelerikSvgIcon Icon="@SvgIcon.ZoomSparkle" />
+                </div>
+                <TelerikTextBox @bind-Value="@_topBarSearchText"
+                                Placeholder="Ask AI anything…"
+                                Class="top-bar-search" />
+            </div>
+            <TelerikButton Icon="@SvgIcon.Bell"
+                           FillMode="@ThemeConstants.Button.FillMode.Flat"
+                           ThemeColor="@ThemeConstants.Button.ThemeColor.Base"
+                           ButtonType="ButtonType.Button"
+                           AriaLabel="View notifications"
+                           Class="nav-icon-btn" />
+            <TelerikAvatar Type="AvatarType.Text"
+                           Size="@ThemeConstants.Avatar.Size.Medium"
+                           ThemeColor="@ThemeConstants.Avatar.ThemeColor.Primary">
+                KM
+            </TelerikAvatar>
+        </div>
+    </div>
+
+    <section aria-label="Portfolio Key Performance Indicators" class="kpi-section">
+        <div class="k-d-grid k-grid-cols-2 k-grid-cols-sm-3 k-grid-cols-md-6 k-gap-4">
+
+            <TelerikCard Class="kpi-card" Width="100%">
+                <CardBody>
+                    <div class="kpi-label">Total Applications</div>
+                    <div class="kpi-value">@(_stats?.TotalApplications.ToString("N0") ?? "—")</div>
+                    <span class="delta-badge delta-positive">+12% vs last month</span>
+                </CardBody>
+            </TelerikCard>
+
+            <TelerikCard Class="kpi-card" Width="100%">
+                <CardBody>
+                    <div class="kpi-label">Total Loan Volume</div>
+                    <div class="kpi-value">
+                        @(_stats != null ? $"${(_stats.TotalLoanVolume / 1_000_000m):F1}M" : "—")
+                    </div>
+                    <span class="delta-badge delta-positive">+8.3% vs last month</span>
+                </CardBody>
+            </TelerikCard>
+
+            <TelerikCard Class="kpi-card" Width="100%">
+                <CardBody>
+                    <div class="kpi-label">Approval Rate</div>
+                    <div class="kpi-value">@(_stats?.ApprovalRate.ToString("F1") ?? "—")%</div>
+                    <TelerikProgressBar Value="@(_stats?.ApprovalRate ?? 0)"
+                                        Max="100"
+                                        Class="kpi-bar kpi-bar-success"
+                                        AriaLabel="Approval rate progress" />
+                </CardBody>
+            </TelerikCard>
+
+            <TelerikCard Class="kpi-card" Width="100%">
+                <CardBody>
+                    <div class="kpi-label">Denial Rate</div>
+                    <div class="kpi-value">@(_stats?.DenialRate.ToString("F1") ?? "—")%</div>
+                    <TelerikProgressBar Value="@(_stats?.DenialRate ?? 0)"
+                                        Max="100"
+                                        Class="kpi-bar kpi-bar-error"
+                                        AriaLabel="Denial rate progress" />
+                </CardBody>
+            </TelerikCard>
+
+            <TelerikCard Class="kpi-card" Width="100%">
+                <CardBody>
+                    <div class="kpi-label">Avg Credit Score</div>
+                    <div class="kpi-value">@(_stats?.AvgCreditScore.ToString("F0") ?? "—")</div>
+                    <TelerikProgressBar Value="@(_stats?.AvgCreditScore ?? 0)"
+                                        Max="850"
+                                        Class="kpi-bar"
+                                        AriaLabel="Average credit score out of 850" />
+                </CardBody>
+            </TelerikCard>
+
+            <TelerikCard Class="kpi-card" Width="100%">
+                <CardBody>
+                    <div class="kpi-label">Pending Reviews</div>
+                    <div class="kpi-value">@(_stats?.PendingReviews.ToString() ?? "—")</div>
+                    <span class="delta-badge delta-neutral">needs attention</span>
+                </CardBody>
+            </TelerikCard>
+
+        </div>
+    </section>
+
+    <div class="dashboard-body">
+
+        <section aria-label="Loan Applications" class="main-content">
+
+            <div class="grid-toolbar k-d-flex k-align-items-center k-gap-4 k-flex-wrap">
+                <div class="ai-filter-wrapper k-d-flex k-align-items-center k-gap-2 k-flex-1">
+                    <div aria-hidden="true">
+                        <TelerikSvgIcon Icon="@SvgIcon.ZoomSparkle" />
+                    </div>
+                    <TelerikTextBox @bind-Value="@_aiFilterText"
+                                    Placeholder="Filter with AI…"
+                                    ShowClearButton="true"
+                                    Class="ai-filter-input" />
+                </div>
+                <div class="filter-chips k-d-flex k-gap-3 k-align-items-center k-flex-wrap">
+                    <TelerikButton OnClick="@TogglePendingFilter"
+                                   FillMode="@(_pendingFilter ? ThemeConstants.Button.FillMode.Solid : ThemeConstants.Button.FillMode.Outline)"
+                                   ThemeColor="@(_pendingFilter ? ThemeConstants.Button.ThemeColor.Primary : ThemeConstants.Button.ThemeColor.Base)"
+                                   Size="@ThemeConstants.Button.Size.Small"
+                                   Rounded="@ThemeConstants.Button.Rounded.Full"
+                                   ButtonType="ButtonType.Button">
+                        Pending Review
+                    </TelerikButton>
+                    <TelerikButton OnClick="@ToggleHighRiskFilter"
+                                   FillMode="@(_highRiskFilter ? ThemeConstants.Button.FillMode.Solid : ThemeConstants.Button.FillMode.Outline)"
+                                   ThemeColor="@(_highRiskFilter ? ThemeConstants.Button.ThemeColor.Error : ThemeConstants.Button.ThemeColor.Base)"
+                                   Size="@ThemeConstants.Button.Size.Small"
+                                   Rounded="@ThemeConstants.Button.Rounded.Full"
+                                   ButtonType="ButtonType.Button">
+                        High Risk
+                    </TelerikButton>
+                    <TelerikButton OnClick="@ToggleHighValueFilter"
+                                   FillMode="@(_highValueFilter ? ThemeConstants.Button.FillMode.Solid : ThemeConstants.Button.FillMode.Outline)"
+                                   ThemeColor="@(_highValueFilter ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base)"
+                                   Size="@ThemeConstants.Button.Size.Small"
+                                   Rounded="@ThemeConstants.Button.Rounded.Full"
+                                   ButtonType="ButtonType.Button">
+                        High Value
+                    </TelerikButton>
+                </div>
+                @if (_selectedItems.Any())
+                {
+                    <TelerikButton OnClick="@HandleCheckEligibility"
+                                   Icon="@SvgIcon.ChartRadar"
+                                   ThemeColor="@ThemeConstants.Button.ThemeColor.Primary"
+                                   Size="@ThemeConstants.Button.Size.Small"
+                                   ButtonType="ButtonType.Button">
+                        Check Eligibility
+                    </TelerikButton>
+                }
+            </div>
+
+            <TelerikGrid Data="@_gridData"
+                         Sortable="true"
+                         Pageable="true"
+                         PageSize="10"
+                         FilterMode="GridFilterMode.FilterMenu"
+                         Resizable="true"
+                         Height="520px"
+                         Class="loan-grid"
+                         SelectionMode="GridSelectionMode.Single"
+                         @bind-SelectedItems="@_selectedItems">
+                <GridSettings>
+                    <GridSelectionSettings SelectionType="GridSelectionType.Row" />
+                </GridSettings>
+                <GridColumns>
+                    <GridColumn Field="@nameof(LoanApplicant.AccountId)" Title="Account ID" Width="110px" />
+                    <GridColumn Field="@nameof(LoanApplicant.FullName)" Title="Full Name" Width="160px" />
+                    <GridColumn Field="@nameof(LoanApplicant.LoanAmount)" Title="Loan Amount" Width="130px">
+                        <Template>
+                            @{ var item = (LoanApplicant)context; }
+                            <span class="amount-value">$@item.LoanAmount.ToString("N0")</span>
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field="@nameof(LoanApplicant.LoanPurpose)" Title="Loan Purpose" Width="145px">
+                        <Template>
+                            @{ var item = (LoanApplicant)context; }
+                            <span>@FormatLoanPurpose(item.LoanPurpose)</span>
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field="@nameof(LoanApplicant.CreditScore)" Title="Credit Score" Width="160px">
+                        <Template>
+                            @{ var item = (LoanApplicant)context; }
+                            <div class="credit-score-cell">
+                                <span class="credit-value">@item.CreditScore</span>
+                                <TelerikProgressBar Value="@((double)item.CreditScore)"
+                                                    Max="850"
+                                                    Class="@GetCreditBarClass(item.CreditScore)"
+                                                    AriaLabel="@($"Credit score {item.CreditScore} out of 850")" />
+                            </div>
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field="@nameof(LoanApplicant.DebtToIncomeRatio)" Title="DTI Ratio" Width="100px">
+                        <Template>
+                            @{ var item = (LoanApplicant)context; }
+                            <span class="dti-value">@item.DebtToIncomeRatio.ToString("F1")%</span>
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field="@nameof(LoanApplicant.RiskTier)" Title="Risk Tier" Width="110px">
+                        <Template>
+                            @{ var item = (LoanApplicant)context; }
+                            <span class="@($"badge risk-{item.RiskTier.ToString().ToLower()}")">@item.RiskTier</span>
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field="@nameof(LoanApplicant.Status)" Title="Status" Width="130px">
+                        <Template>
+                            @{ var item = (LoanApplicant)context; }
+                            <span class="@($"badge status-{item.Status.ToString().ToLower()}")">
+                                @GetStatusLabel(item.Status)
+                            </span>
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field="@nameof(LoanApplicant.ApplicationDate)" Title="App. Date" Width="110px" DisplayFormat="{0:dd MMM yyyy}" />
+                </GridColumns>
+            </TelerikGrid>
+
+        </section>
+
+        <aside class="ai-sidebar" aria-label="AI Assistant">
+            <TelerikCard Class="ai-sidebar-card" Width="100%">
+                <CardHeader>
+                    <CardTitle>
+                        <div class="ai-title-row k-d-flex k-align-items-center k-gap-3">
+                            <TelerikSvgIcon Icon="@SvgIcon.LightbulbOutline" />
+                            <span>AI Assistant</span>
+                        </div>
+                    </CardTitle>
+                </CardHeader>
+                <CardBody>
+                    <TelerikChat TItem="EligibilityChatMessage"
+                                 Data="@_chatMessages"
+                                 AuthorId="@_userAuthorId"
+                                 TextField="@nameof(EligibilityChatMessage.Text)"
+                                 IdField="@nameof(EligibilityChatMessage.Id)"
+                                 AuthorIdField="@nameof(EligibilityChatMessage.AuthorId)"
+                                 AuthorNameField="@nameof(EligibilityChatMessage.AuthorName)"
+                                 IsTypingField="@nameof(EligibilityChatMessage.IsTyping)"
+                                 OnSendMessage="@HandleChatSendMessage"
+                                 Height="460px"
+                                 Placeholder="Type a question or select a loan applicant…" />
+                </CardBody>
+            </TelerikCard>
+        </aside>
+
+    </div>
+</div>
+
+@code {
+    private DashboardStats? _stats;
+    private List<LoanApplicant> _allApplicants = new();
+    private List<LoanApplicant> _gridData = new();
+    private string _aiFilterText = string.Empty;
+    private string _topBarSearchText = string.Empty;
+    private bool _pendingFilter;
+    private bool _highRiskFilter;
+    private bool _highValueFilter;
+
+    // --- Eligibility Chat ---
+    private const string _userAuthorId = "user";
+    private const string _agentAuthorId = "agent";
+    private IEnumerable<LoanApplicant> _selectedItems = Enumerable.Empty<LoanApplicant>();
+    private List<EligibilityChatMessage> _chatMessages = new();
+    private string? _chatSessionId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _stats = await LoanDataService.GetDashboardStatsAsync();
+        _allApplicants = (await LoanDataService.GetApplicantsAsync()).ToList();
+        UpdateGridData();
+        _chatMessages.Add(new EligibilityChatMessage
+        {
+            AuthorId = _agentAuthorId,
+            AuthorName = "Eligibility Agent",
+            Text = "Select a loan applicant from the grid and press Check Eligibility, or type a question."
+        });
+    }
+
+    private void UpdateGridData()
+    {
+        var filtered = _allApplicants.AsEnumerable();
+
+        if (_pendingFilter)
+            filtered = filtered.Where(a => a.Status is ApplicationStatus.Pending or ApplicationStatus.UnderReview);
+
+        if (_highRiskFilter)
+            filtered = filtered.Where(a => a.RiskTier == RiskTier.High);
+
+        if (_highValueFilter)
+            filtered = filtered.Where(a => a.LoanAmount >= 300_000m);
+
+        if (!string.IsNullOrWhiteSpace(_aiFilterText))
+        {
+            var text = _aiFilterText.ToLowerInvariant();
+            filtered = filtered.Where(a =>
+                a.FullName.ToLowerInvariant().Contains(text) ||
+                a.AccountId.ToLowerInvariant().Contains(text) ||
+                a.LoanPurpose.ToString().ToLowerInvariant().Contains(text) ||
+                a.Status.ToString().ToLowerInvariant().Contains(text));
+        }
+
+        _gridData = filtered.ToList();
+    }
+
+    private void TogglePendingFilter()
+    {
+        _pendingFilter = !_pendingFilter;
+        UpdateGridData();
+    }
+
+    private void ToggleHighRiskFilter()
+    {
+        _highRiskFilter = !_highRiskFilter;
+        UpdateGridData();
+    }
+
+    private void ToggleHighValueFilter()
+    {
+        _highValueFilter = !_highValueFilter;
+        UpdateGridData();
+    }
+
+    private static string GetCreditBarClass(int score) => score switch
+    {
+        >= 720 => "credit-bar credit-bar-high",
+        >= 660 => "credit-bar credit-bar-mid",
+        _ => "credit-bar credit-bar-low"
+    };
+
+    private static string GetStatusLabel(ApplicationStatus status) => status switch
+    {
+        ApplicationStatus.Pending => "Pending",
+        ApplicationStatus.Approved => "Approved",
+        ApplicationStatus.Denied => "Denied",
+        ApplicationStatus.UnderReview => "Under Review",
+        _ => status.ToString()
+    };
+
+    private static string FormatLoanPurpose(LoanPurpose purpose) => purpose switch
+    {
+        LoanPurpose.HomePurchase => "Home Purchase",
+        LoanPurpose.BusinessExpansion => "Business Expansion",
+        LoanPurpose.PersonalCredit => "Personal Credit",
+        _ => purpose.ToString()
+    };
+
+    private async Task HandleCheckEligibility()
+    {
+        var applicant = _selectedItems.FirstOrDefault();
+        if (applicant is null) return;
+
+        var result = ComputeEligibilityResult(applicant);
+        var userText = $"Check eligibility for {applicant.FullName} — Credit Score: {applicant.CreditScore}, " +
+                       $"DTI: {applicant.DebtToIncomeRatio:F1}%, Loan Amount: ${applicant.LoanAmount:N0}";
+
+        _chatMessages.Add(new EligibilityChatMessage
+        {
+            AuthorId = _userAuthorId,
+            AuthorName = "You",
+            Text = userText
+        });
+
+        var typingMsg = new EligibilityChatMessage
+        {
+            AuthorId = _agentAuthorId,
+            AuthorName = "Eligibility Agent",
+            Text = string.Empty,
+            IsTyping = true
+        };
+        _chatMessages.Add(typingMsg);
+        StateHasChanged();
+
+        try
+        {
+            var response = await ChatService.SendEligibilityQueryAsync(userText, applicant, result, _chatSessionId);
+            _chatSessionId = response.SessionId;
+            _chatMessages.Remove(typingMsg);
+            _chatMessages.Add(new EligibilityChatMessage
+            {
+                AuthorId = _agentAuthorId,
+                AuthorName = "Eligibility Agent",
+                Text = response.Reply ?? "Unable to retrieve eligibility analysis."
+            });
+        }
+        finally
+        {
+            _chatMessages.RemoveAll(m => m.IsTyping);
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleChatSendMessage(ChatSendMessageEventArgs args)
+    {
+        _chatMessages.Add(new EligibilityChatMessage
+        {
+            AuthorId = _userAuthorId,
+            AuthorName = "You",
+            Text = args.Message
+        });
+
+        var applicant = _selectedItems.FirstOrDefault();
+        if (applicant is null)
+        {
+            _chatMessages.Add(new EligibilityChatMessage
+            {
+                AuthorId = _agentAuthorId,
+                AuthorName = "Eligibility Agent",
+                Text = "Please select a loan applicant from the grid first, then I can assist with their eligibility review."
+            });
+            return;
+        }
+
+        var typingMsg = new EligibilityChatMessage
+        {
+            AuthorId = _agentAuthorId,
+            AuthorName = "Eligibility Agent",
+            Text = string.Empty,
+            IsTyping = true
+        };
+        _chatMessages.Add(typingMsg);
+        StateHasChanged();
+
+        try
+        {
+            var response = await ChatService.SendApplicantQueryAsync(args.Message, applicant, _chatSessionId);
+            _chatSessionId = response.SessionId;
+            _chatMessages.Remove(typingMsg);
+            _chatMessages.Add(new EligibilityChatMessage
+            {
+                AuthorId = _agentAuthorId,
+                AuthorName = "Eligibility Agent",
+                Text = response.Reply ?? "Unable to process your question."
+            });
+        }
+        finally
+        {
+            _chatMessages.RemoveAll(m => m.IsTyping);
+            StateHasChanged();
+        }
+    }
+
+    private static EligibilityResult ComputeEligibilityResult(LoanApplicant applicant)
+    {
+        var score = 0;
+        var reasons = new List<string>();
+        var recommendations = new List<string>();
+
+        if (applicant.CreditScore >= 720)
+        {
+            score += 40;
+            reasons.Add($"Excellent credit score ({applicant.CreditScore})");
+        }
+        else if (applicant.CreditScore >= 660)
+        {
+            score += 25;
+            reasons.Add($"Good credit score ({applicant.CreditScore})");
+        }
+        else
+        {
+            score += 10;
+            reasons.Add($"Below-average credit score ({applicant.CreditScore})");
+            recommendations.Add("Work to improve credit score above 660.");
+        }
+
+        if (applicant.DebtToIncomeRatio <= 28)
+        {
+            score += 30;
+            reasons.Add($"Low DTI ratio ({applicant.DebtToIncomeRatio:F1}%)");
+        }
+        else if (applicant.DebtToIncomeRatio <= 43)
+        {
+            score += 15;
+            reasons.Add($"Moderate DTI ratio ({applicant.DebtToIncomeRatio:F1}%)");
+        }
+        else
+        {
+            reasons.Add($"High DTI ratio ({applicant.DebtToIncomeRatio:F1}%)");
+            recommendations.Add("Reduce existing debt before applying.");
+        }
+
+        if (applicant.EmploymentYears >= 5)
+        {
+            score += 20;
+            reasons.Add($"Strong employment history ({applicant.EmploymentYears:F1} years)");
+        }
+        else if (applicant.EmploymentYears >= 2)
+        {
+            score += 10;
+            reasons.Add($"Adequate employment history ({applicant.EmploymentYears:F1} years)");
+        }
+        else
+        {
+            reasons.Add($"Limited employment history ({applicant.EmploymentYears:F1} years)");
+            recommendations.Add("Demonstrate at least 2 years of stable employment.");
+        }
+
+        var loanToIncome = applicant.AnnualIncome > 0 ? applicant.LoanAmount / applicant.AnnualIncome : 99m;
+        if (loanToIncome <= 3)
+        {
+            score += 10;
+            reasons.Add($"Favorable loan-to-income ratio ({loanToIncome:F1}x)");
+        }
+        else
+        {
+            reasons.Add($"High loan-to-income ratio ({loanToIncome:F1}x)");
+            recommendations.Add("Consider a smaller loan amount.");
+        }
+
+        bool isEligible = score >= 50;
+        decimal maxApproved = isEligible ? Math.Min(applicant.LoanAmount, applicant.AnnualIncome * 4) : 0;
+
+        return new EligibilityResult
+        {
+            ApplicantId = applicant.Id,
+            ApplicantName = applicant.FullName,
+            IsEligible = isEligible,
+            Score = score,
+            RiskTier = applicant.RiskTier,
+            MaxApprovedAmount = maxApproved,
+            Reasons = reasons,
+            Recommendations = recommendations,
+            EvaluatedAt = DateTime.UtcNow
+        };
+    }
+
+    private class EligibilityChatMessage
+    {
+        public string Id { get; set; } = Guid.NewGuid().ToString();
+        public string AuthorId { get; set; } = string.Empty;
+        public string AuthorName { get; set; } = string.Empty;
+        public string Text { get; set; } = string.Empty;
+        public bool IsTyping { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.Now;
+    }
+}
